@@ -1,0 +1,57 @@
+name: Docs
+
+on:
+  push:
+    branches:
+    - master
+    paths:
+    - 'README.中文.md'
+    - 'book/zh/book.toml'
+    - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out git repository
+      uses: actions/checkout@v6.1.0
+
+    - uses: actions-rust-lang/setup-rust-toolchain@v1.17.0
+      with:
+        toolchain: stable
+
+    - name: Install `mdbook`
+      run: |
+        curl --fail --silent --show-error --location \
+          https://github.com/rust-lang/mdBook/releases/download/v0.4.52/mdbook-v0.4.52-x86_64-unknown-linux-gnu.tar.gz \
+          | tar --extract --gzip --directory /usr/local/bin
+
+    - name: Build Chinese book
+      run: |
+        cargo run --locked --package generate-book
+        mdbook build book/zh
+
+    - name: Deploy to server
+      uses: easingthemes/ssh-deploy@v5.1.0
+      with:
+        SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        ARGS: "-rlgoDzvc --delete"
+        SOURCE: book/zh/build/html/
+        REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
+        REMOTE_USER: ${{ secrets.REMOTE_USER }}
+        TARGET: ${{ secrets.REMOTE_TARGET }}
+        SCRIPT_BEFORE: |
+          echo "🔧 开始部署..."
+          echo "时间: $(date)"
+        SCRIPT_AFTER: |
+          echo "✅ 部署完成"
+          echo "时间: $(date)"

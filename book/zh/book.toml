@@ -7,7 +7,5 @@ title = "Just 用户指南"
 build-dir = "build"
 
 [output.html]
-git-repository-url = "https://github.com/casey/just"
-site-url = "/man/zh/"
-
-[output.linkcheck]
+git-repository-url = "https://github.com/Jinvic/just"
+site-url = "/just/"
