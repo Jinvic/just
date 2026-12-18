@@ -29,7 +29,7 @@ impl Language {
   fn suffix(&self) -> &'static str {
     match self {
       Self::English => "",
-      Self::Chinese => ".中文",
+      Self::Chinese => ".zh-CN",
     }
   }
 
