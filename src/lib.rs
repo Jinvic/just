@@ -80,7 +80,6 @@ pub(crate) use {
     list_entry::ListEntry,
     list_feature::ListFeature,
     list_operator::ListOperator,
-    load_dotenv::load_dotenv,
     modulepath::Modulepath,
     name::Name,
     namepath::Namepath,
@@ -124,6 +123,7 @@ pub(crate) use {
     signal::Signal,
     signal_handler::SignalHandler,
     source::Source,
+    spawn_error::SpawnError,
     string_context::StringContext,
     string_context_kind::StringContextKind,
     string_delimiter::StringDelimiter,
@@ -208,6 +208,7 @@ type ConfigResult<T> = Result<T, ConfigError>;
 type PathResult<T> = Result<T, PathError>;
 type RunResult<T = ()> = Result<T, Error>;
 type SearchResult<T> = Result<T, SearchError>;
+type SpawnResult<T> = Result<T, SpawnError>;
 type StringResult = Result<String, String>;
 type ValueResult = Result<Value, String>;
 
@@ -288,6 +289,7 @@ mod dependency;
 mod dependency_argument;
 mod dir;
 mod disabled;
+mod dotenv;
 mod dry_run;
 mod dump_format;
 mod element;
@@ -322,7 +324,6 @@ mod list;
 mod list_entry;
 mod list_feature;
 mod list_operator;
-mod load_dotenv;
 mod modulepath;
 mod name;
 mod namepath;
@@ -369,6 +370,7 @@ mod signal_handler;
 #[cfg(unix)]
 mod signals;
 mod source;
+mod spawn_error;
 mod string_context;
 mod string_context_kind;
 mod string_delimiter;

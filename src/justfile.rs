@@ -123,7 +123,7 @@ impl Justfile {
       } else {
         &search.working_directory
       };
-      load_dotenv(config, self, working_directory)?
+      dotenv::load(config, self, working_directory)?
     } else {
       BTreeMap::new()
     };
@@ -301,10 +301,10 @@ impl Justfile {
 
         let (result, caught) = command.status_guard();
 
-        let status = result.map_err(|io_error| Error::CommandInvoke {
+        let status = result.map_err(|spawn_error| Error::CommandInvoke {
           binary: binary.clone(),
           arguments: arguments.clone(),
-          io_error,
+          spawn_error,
         })?;
 
         if !status.success() {

@@ -15,7 +15,8 @@ test: (watch 'ltest --tests --all --all-targets')
 check: (watch 'lcheck --tests --all --all-targets')
 
 [group: 'check']
-ci: test build-book forbid
+ci: build-book forbid
+  cargo ltest --tests --all --all-targets
   cargo lclippy --all --all-targets --all-features -- --deny warnings
   cargo fmt --all -- --check
   cargo update --locked --package just
@@ -116,8 +117,8 @@ install-dev-deps:
   rustup update nightly
   cargo install cargo-limit
   cargo install cargo-watch
-  cargo install --locked mdbook@0.4.52
-  cargo install --locked mdbook-linkcheck@0.7.7
+  cargo install mdbook@0.5.4
+  cargo install mdbook-linkcheck2@0.13.0
 
 # everyone's favorite animate paper clip
 [group: 'check']

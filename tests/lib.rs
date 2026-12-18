@@ -118,6 +118,7 @@ mod delimiters;
 mod dependencies;
 mod directories;
 mod dotenv;
+mod dotenv_attribute;
 mod dry_run;
 mod dump;
 mod edit;
@@ -197,6 +198,7 @@ mod show;
 #[cfg(unix)]
 mod signals;
 mod slash_operator;
+mod spawn;
 mod string;
 mod style;
 mod subsequents;
