@@ -54,7 +54,7 @@ Yay, all your tests passed!
 
 - 错误会尽可能被静态地解决。未知的配方和循环依赖会在任何东西运行之前被报告。
 
-- `just` 可以[加载 `.env` 文件](#dotenv-设置)，便于填充环境变量。
+- `just` 可以[加载 `.env` 文件](#dotenv)，便于填充环境变量。
 
 - 配方可以在[命令行中列出](#列出可用的配方)。
 
@@ -2888,9 +2888,11 @@ HOME is: '/home/myuser'
 
 可以使用 `env()` 函数把环境变量传递给 `just` 变量。参见 [环境变量](#环境变量)。
 
-### Dotenv 设置
+### Dotenv
 
-如果设置了 `dotenv-load`、`dotenv-filename`、`dotenv-override`、`dotenv-path` 或 `dotenv-required` 中的任何一项，`just` 就会尝试从文件中加载环境变量。
+#### 设置
+
+如果设置了 `dotenv-load`、`dotenv-filename`、`dotenv-override`、`dotenv-path` 或 `dotenv-required` 这些设置中的任何一项，`just` 就会尝试为当前模块从文件中加载环境变量。
 
 如果设置了 `dotenv-path`，`just` 会在给定路径下查找文件，该路径可以是绝对路径，也可以是相对于工作目录的路径。
 
@@ -2949,6 +2951,20 @@ Starting server with database localhost:6379 on port 1337…
 在父模块中加载的环境文件里的变量会被子模块继承。
 
 子模块中也会加载环境文件<sup>1.49.0</sup>，并且可能覆盖父模块环境文件中定义的变量。
+
+#### 属性
+
+`[dotenv]`<sup>master</sup> 配方属性可以为单个配方加载环境变量。
+
+`path`<sup>master</sup> 键接受一个求值为 dotenv 文件路径的表达式：
+
+```just
+[dotenv(path=".env")]
+foo:
+  echo $VAR
+```
+
+该路径可以是绝对路径，也可以是相对路径；相对路径相对于模块的工作目录求值。如果 dotenv 文件不存在，则会报错。
 
 ### 导出
 
@@ -4173,6 +4189,7 @@ clean:
 | `[continue(SIGNALS)]`<sup>1.54.0</sup> | recipe | 如果命令被 `SIGNALS` 中的任一信号中断，则继续正常执行并成功退出。默认为 `SIGINT`。 |
 | `[default]`<sup>1.43.0</sup> | recipe | 将该配方用作模块的默认配方。 |
 | `[doc(DOC)]`<sup>1.27.0</sup> | module, recipe | 将配方或模块的[文档注释](#文档注释)设为 `DOC`。可以是常量表达式<sup>1.56.0</sup>。 |
+| `[dotenv(path=PATH)]`<sup>master</sup> | recipe | 从路径 `PATH` 处的 dotenv 文件加载环境变量。 |
 | `[dragonfly]`<sup>1.47.0</sup> | any<sup>1.56.0</sup> | 在 DragonFly BSD 上启用该项。 |
 | `[env(NAME, VALUE)]` <sup>1.47.0</sup> | recipe | 为配方把环境变量 `NAME` 设为 `VALUE`。`NAME` 和 `VALUE` 可以是表达式<sup>1.51.0</sup>。 |
 | `[extension(EXT)]`<sup>1.32.0</sup> | recipe | 将 shebang 配方脚本的文件扩展名设为 `EXT`。如果需要带点的扩展名，`EXT` 中应包含该点。 |
@@ -4993,7 +5010,7 @@ run:
 
 5. 实现该特性。
 
-6. 运行 `just ci`，确保所有测试、lint 和检查都通过。这需要 [mdBook](https://github.com/rust-lang/mdBook) 和 [mdbook-linkcheck](https://github.com/Michael-F-Bryan/mdbook-linkcheck)。
+6. 运行 `just ci`，确保所有测试、lint 和检查都通过。这需要 [mdBook](https://github.com/rust-lang/mdBook) 和 [mdbook-linkcheck2](https://github.com/marxin/mdbook-linkcheck2)。
 
 7. 提交一个维护者可以编辑的 PR。PR 常常需要变基（rebase）和少量调整。如果 PR 不能被维护者编辑，那么每次变基和调整都得来回走一遍代码评审。若 PR 不能被维护者编辑，可能会被直接关闭。
 
