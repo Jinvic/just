@@ -658,6 +658,7 @@ baz: foo::bar
 各种 `justfile`s 的示例可以在
 [示例目录](https://github.com/casey/just/tree/master/examples) 和
 [GitHub](https://github.com/search?q=path%3A**%2Fjustfile&type=code) 上找到。
+
 配方
 -------
 
@@ -2801,6 +2802,7 @@ set shell := ['nu', '-m', 'light', '-c']
 
 _[Nushell](https://github.com/nushell/nushell) 是用 Rust 编写的，**并且支持跨平台
 运行于 Windows / macOS 和 Linux**。_
+
 环境变量
 ---------------------
 
@@ -3459,6 +3461,7 @@ default:
 
 `just` 会查找名为 `justfile` 和 `.justfile` 的 `justfile`，
 因此可以用它来隐藏 `justfile`。
+
 命令行
 ------------
 
@@ -4147,6 +4150,7 @@ clean:
 ```
 
 这就强制 `build` 在 `main` 被 `clean` 删除后重新运行。
+
 参考
 ---------
 
