@@ -1022,7 +1022,7 @@ $ just foo
 bar=goodbye
 ```
 
-如果给没有定义该选项的配方传入 `--help` 或 `-h`，就会打印该配方的帮助文本并停止执行<sup>master</sup>。
+如果给没有定义该选项的配方传入 `--help` 或 `-h`，就会打印该配方的帮助文本并停止执行<sup>1.60.0</sup>。
 
 ### 避免参数被拆分
 
@@ -2924,7 +2924,7 @@ set dotenv-command := 'sops -d .enc.env'
 
 例如，如果你的 `.env` 文件包含：
 
-```console
+```dotenv
 # 一条注释，将被忽略
 DATABASE_ADDRESS=localhost:6379
 SERVER_PORT=1337
@@ -2954,9 +2954,9 @@ Starting server with database localhost:6379 on port 1337…
 
 #### 属性
 
-`[dotenv]`<sup>master</sup> 配方属性可以为单个配方加载环境变量。
+`[dotenv]`<sup>1.60.0</sup> 配方属性可以为单个配方加载环境变量。
 
-`path`<sup>master</sup> 键接受一个求值为 dotenv 文件路径的表达式：
+`path`<sup>1.60.0</sup> 键接受一个求值为 dotenv 文件路径的表达式：
 
 ```just
 [dotenv(path=".env")]
@@ -2965,6 +2965,47 @@ foo:
 ```
 
 该路径可以是绝对路径，也可以是相对路径；相对路径相对于模块的工作目录求值。如果 dotenv 文件不存在，则会报错。
+
+#### 语法
+
+环境文件使用自定义的递归下降解析器和求值器进行解析与求值。在 `just` 1.60.0 之前，环境文件由 [dotenvy](https://github.com/allan2/dotenvy) 解析和求值。递归下降解析器在某些情况下更为严格，因此先前被接受的环境文件现在可能被拒绝。
+
+```dotenv
+# 把 `value` 赋给 `FOO`
+FOO=value
+
+# 值可以为空
+EMPTY=
+
+# 为了与 shell 兼容，`export` 会被接受并忽略
+export EXPORT=value
+
+# 值后面可以跟注释
+INLINE=value # comment
+
+# `$NAME` 求值为 `NAME` 的值，它可以定义在环境中，
+# 也可以定义在文件中更早的位置
+SUB=$FOO
+
+# 也可以用 `${NAME}` 代替 `$NAME`
+BRACE=${FOO}_suffix
+
+# 单引号值中的特殊字符会被忽略
+SINGLE='two words # $FOOBAR \n'
+
+# 双引号值中可以使用特殊字符
+DOUBLE="${FOO} and \$"
+
+# 未加引号和双引号的值中可以使用转义序列
+ESCAPE=\'\"\$\ \\
+
+# 带引号的值可以跨越多行
+MULTILINE='hello
+my friend'
+
+# 如果 `$NAME` 为空或未定义，`${NAME:-FOO}` 求值为 `FOO`
+DEFAULT=${UNDEFINED:-default}
+```
 
 ### 导出
 
@@ -3206,6 +3247,32 @@ bar: baz
 # baz
 baz:
 ```
+
+#### Glob 导入
+
+`glob` 关键字<sup>1.60.0</sup> 目前仍不稳定，可用于导入一个或多个文件：
+
+```just
+set unstable
+
+import glob 'foo/*.just'
+```
+
+或者配合 `?` 导入零个或多个文件：
+
+```just
+set unstable
+
+import? glob 'plugins/*.just'
+```
+
+Glob 模式相对于执行导入的那个文件所在的目录。
+
+`*` 匹配零个或多个字符，但不包括 `/`。以 `*` 开头的路径分量不会匹配以 `.` 开头的路径分量。若要匹配以 `.` 开头的文件，请使用 `.*`。开头的 `~/` 会被展开。
+
+在 glob 模式中，唯一允许的路径分隔符是 `/`，而字符 `?`、`[`、`]`、`{`、`}` 和 `\`，以及 `**`，都是保留的。
+
+Glob 模式不会匹配非 Unicode 路径。
 
 ### 模块
 
@@ -4001,9 +4068,9 @@ just --dump > formatted-justfile
 
 `--dump` 命令还可以配合 `--dump-format json` 使用，打印 `justfile` 的 JSON 表示。
 
-定界符（如 `[]` 和 `()`）内部的注释会被忽略。<sup>master</sup> 不过格式化工具并不会保留它们。为了避免注释被悄悄丢弃，如果 justfile 中存在格式化工具无法保留的注释，格式化工具会返回错误。
+定界符（如 `[]` 和 `()`）内部的注释会被忽略。<sup>1.60.0</sup> 不过格式化工具并不会保留它们。为了避免注释被悄悄丢弃，如果 justfile 中存在格式化工具无法保留的注释，格式化工具会返回错误。
 
-除当前 justfile 之外的其他文件，可以通过把它们作为参数传给 `--fmt-files`<sup>master</sup>来格式化：
+除当前 justfile 之外的其他文件，可以通过把它们作为参数传给 `--fmt-files`<sup>1.60.0</sup>来格式化：
 
 ```console
 $ just --fmt-files foo bar
@@ -4189,7 +4256,7 @@ clean:
 | `[continue(SIGNALS)]`<sup>1.54.0</sup> | recipe | 如果命令被 `SIGNALS` 中的任一信号中断，则继续正常执行并成功退出。默认为 `SIGINT`。 |
 | `[default]`<sup>1.43.0</sup> | recipe | 将该配方用作模块的默认配方。 |
 | `[doc(DOC)]`<sup>1.27.0</sup> | module, recipe | 将配方或模块的[文档注释](#文档注释)设为 `DOC`。可以是常量表达式<sup>1.56.0</sup>。 |
-| `[dotenv(path=PATH)]`<sup>master</sup> | recipe | 从路径 `PATH` 处的 dotenv 文件加载环境变量。 |
+| `[dotenv(path=PATH)]`<sup>1.60.0</sup> | recipe | 从路径 `PATH` 处的 dotenv 文件加载环境变量。 |
 | `[dragonfly]`<sup>1.47.0</sup> | any<sup>1.56.0</sup> | 在 DragonFly BSD 上启用该项。 |
 | `[env(NAME, VALUE)]` <sup>1.47.0</sup> | recipe | 为配方把环境变量 `NAME` 设为 `VALUE`。`NAME` 和 `VALUE` 可以是表达式<sup>1.51.0</sup>。 |
 | `[extension(EXT)]`<sup>1.32.0</sup> | recipe | 将 shebang 配方脚本的文件扩展名设为 `EXT`。如果需要带点的扩展名，`EXT` 中应包含该点。 |
@@ -4269,7 +4336,7 @@ foo:
 | `dotenv-override` | boolean | `false` | 用 `.env` 文件中的值覆盖已有的环境变量。 |
 | `dotenv-path` | string | - | 从自定义路径加载 `.env` 文件，如果不存在则报错。覆盖 `dotenv-filename`。 |
 | `dotenv-required` | boolean | `false` | 找不到 `.env` 文件时报错。 |
-| `dry-run`<sup>master</sup> | string | `"all"` | 使用 `--dry-run` 调用时要跳过哪些内容。`"all"` 跳过配方主体、反引号、`shell()` 和 `dotenv-command`。`"recipes"` 只跳过配方主体。 |
+| `dry-run`<sup>1.60.0</sup> | string | `"all"` | 使用 `--dry-run` 调用时要跳过哪些内容。`"all"` 跳过配方主体、反引号、`shell()` 和 `dotenv-command`。`"recipes"` 只跳过配方主体。 |
 | `export` | boolean | `false` | 将所有变量导出为环境变量。 |
 | `fallback` | boolean | `false` | 如果在命令行上找不到第一个配方，就在父目录中搜索 `justfile`。 |
 | `guards`<sup>1.47.0</sup> | boolean | `false` | 在配方行上启用 `?` 守卫标记。参见[标记](#符号)。 |
